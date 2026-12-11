@@ -15,45 +15,82 @@
 - [x] Create initial bootloader stub (NASM assembly)
 
 ### Phase 2: Kernel Scaffold
-- [ ] Write minimal C kernel entry point (`kernel.c`)
-- [ ] Set up kernel.ld linker script
-- [ ] Implement basic kernel main loop (halt)
-- [ ] Create basic `printk` functionality
-- [ ] Set up CMake or simple build pipeline for kernel
+- [x] Write minimal C kernel entry point (`kernel.c`)
+- [x] Set up kernel.ld linker script
+- [x] Implement basic kernel main loop (halt)
+- [x] Create basic `printk` functionality
+- [x] Set up build pipeline for kernel
 
 ### Phase 3: Basic Graphics (VGA Text Mode)
-- [ ] Implement VGA text mode driver (80x25, colors)
-- [ ] Add pixel putpixel function for framebuffer support
-- [ ] Initialize basic framebuffer (EFI/BIOS calls)
-- [ ] Text rendering with colors and cursor control
+- [x] Implement VGA text mode driver (80x25, colors)
+- [x] Add pixel putpixel function for framebuffer support
+- [x] Initialize basic framebuffer (EFI/BIOS calls)
+- [x] Text rendering with colors and cursor control
 
-### Phase 4: Installation & Partitioner
+### Phase 4: Tab Window Manager (TWM)
+- [x] Create minimal tiling window manager
+- [x] Window creation, resizing, moving
+- [x] Focus management and border drawing
+- [x] Basic layout tiling
+- [ ] Expand into proper implementation with virtual surfaces (like Wayland)
+- [ ] Add drag-and-drop support
+- [ ] Add workspace management
+- [ ] Add animation/transparency effects
+
+### Phase 5: Display Engine
+- [x] Create custom display engine
+- [x] Framebuffer management
+- [x] Rectangle drawing, fill operations
+- [x] Character and string rendering
+- [x] Cursor management
+- [ ] Add virtual surface allocation (Wayland-style)
+- [ ] Add compositor for window composition
+- [ ] Add multi-monitor support
+- [ ] Add framebuffer object (FBO) support
+
+### Phase 6: Display Manager (DM) & Login
+- [x] Create Display Manager with auto-login support
+- [x] User management (add/remove users)
+- [x] Auto-login configuration with timeout
+- [x] Login screen rendering
+- [ ] Multi-user support with persistent accounts
+- [ ] Password authentication (hashed)
+- [] Graphical session selection
+- [ ] Session recovery after crash
+
+### Phase 7: Installation & Partitioner
 - [ ] Text-based installer menu (NCURSES or custom)
 - [ ] Disk partitioner (fdisk-like functionality)
 - [ ] Filesystem creation (ext2/ext4 minimal support)
 - [ ] Bootloader installation (GRUB stage1/2 or custom)
 - [ ] Partition table validation and formatting
+- [ ] Post-install configuration wizard
 
-### Phase 5: Live Mode
+### Phase 8: Live Mode
 - [ ] Build RAM disk / initramfs image
 - [ ] Live boot menu with boot options
 - [ ] Minimal userspace utilities (busybox-like)
 - [ ] Mount proc/sysfs during live session
 - [ ] Persistent storage detection and handling
+- [ ] Read-only root filesystem with overlay
+- [ ] Hardware detection and driver loading
 
-### Phase 6: Advanced Features
+### Phase 9: Advanced Features
 - [ ] USB support (enumeration and storage)
 - [ ] Network stack (TCP/IP minimal)
 - [ ] Shell implementation (bash-like)
 - [ ] Process management (fork, exec, wait)
 - [ ] Memory management (paging, kmalloc)
+- [ ] Multi-user system with accounts
+- [ ] Power management (APM/ACPI basics)
 
-### Phase 7: GitHub Actions CI/CD
+### Phase 10: GitHub Actions CI/CD
 - [ ] Automated kernel build on every push
 - [ ] QEMU emulation tests
 - [ ] Artifact publishing (releases)
 - [ ] Documentation generation
 - [ ] Linting and formatting checks
+- [ ] Automated ISO building (if applicable)
 
 ## Repository Structure
 ```
@@ -62,9 +99,12 @@ vibeos/
 ├── plans.md         This file - development roadmap
 ├── README.md        Project overview + "vibe coded" note
 ├── src/
-│   ├── boot/        Bootloader stub (NASM)
-│   ├── kernel/      C kernel source
-│   ├── graphics/    VGA/framebuffer drivers
+│   ├── boot/        Bootloader stub (NASM assembly)
+│   ├── kernel/      C kernel source + linker script
+│   ├── graphics     VGA text mode driver
+│   ├── twm/         Tab Window Manager (tiling)
+│   ├── display_engine  Custom display engine
+│   ├── dm/          Display Manager (login screen)
 │   ├── partitioner  Installation partitioner
 │   └── live/        Live mode / initramfs scripts
 ├── tools/
@@ -85,6 +125,8 @@ This repository aggregates code from various sources including Enderman-claude a
 
 ## Goals
 - Create a functional x86_64 operating system
-- Learn low-level systems programming
-- Practice modern DevOps (GitHub Actions, CI/CD)
+- Learn low-level systems programming (x86_64, assembly, C)
+- Practice modern DevOps (GitHub Actions, CI/CD pipelines)
 - Build something shareable for the hobbyist community
+- Implement modern display architecture inspired by Wayland
+- Support multi-user environments with proper login management
