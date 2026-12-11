@@ -104,6 +104,7 @@ vibeos/
 ├── LICENSE          MIT license
 ├── plans.md         This file - development roadmap
 ├── README.md        Project overview + "vibe coded" note
+├── vibefs-1.md      VibeFS 1 filesystem plan
 ├── src/
 │   ├── boot/        Bootloader stub (NASM assembly)
 │   ├── kernel/      C kernel source + linker script
