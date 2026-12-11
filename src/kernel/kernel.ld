@@ -1,8 +1,8 @@
-; kernel.ld - Linker script for kernel
+/* kernel.ld - Linker script for kernel */
 ENTRY(kernel_main)
 SECTIONS
 {
-    . = 1M;
+    . = 0x100000;
     .text : {
         *(.text)
     }

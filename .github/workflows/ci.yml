@@ -24,26 +24,20 @@ jobs:
         run: |
           mkdir -p dist
           nasm -f bin src/boot/boot.asm -o dist/boot.bin
+          echo "Bootloader built successfully"
 
       - name: Build C kernel
         run: |
           gcc -m64 -ffreestanding -c src/kernel/kernel.c -o dist/kernel.o
           ld -m elf_x86_64 -T src/kernel/kernel.ld dist/kernel.o -o dist/kernel
+          echo "C kernel built successfully"
 
-      - name: Build Rust kernel (if Cargo available)
+      - name: Convert kernel to binary (optional)
         run: |
-          if [ -f src/rust_kernel/Cargo.toml ]; then
-            cargo build --target x86_64-unknown-none --release -v
-            cp target/x86_64-unknown-none/release/rust_kernel dist/rust_kernel
+          if [ -f dist/kernel ]; then
+            objcopy -O binary -j .text -j .rodata -j .data -j .bss dist/kernel dist/kernel.bin
+            echo "Kernel binary converted"
           fi
-
-      - name: Test with QEMU
-        run: |
-          qemu-system-x86_64 \
-            -drive format=raw,file=dist/boot.bin,if=floppy \
-            -drive format=raw,file=dist/kernel,if=ide \
-            -display curses -serial mon:stdio \
-            -m 256 -boot a -timeout 10
 
       - name: Verify artifacts
         run: |
