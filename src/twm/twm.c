@@ -1,8 +1,20 @@
 /* twm.c - Tab Window Manager (minimal)
- * A simple tiling window manager for vibeOS
- * Supports basic window operations: resize, move, focus
+ * =================================
+ * PURPOSE: Minimal tiling window manager for vibeOS.
+ *          Supports window creation, resizing, moving, and focus management.
+ * NOTES:  Tiles windows vertically on the screen.
+ *         Maximum 32 windows supported.
+ * JOKE:   *tab* - because we're managing tabs, not actually taking
+ *       a tab from a bag. (Okay that joke is weak, but we're tiling!)
+ *
+ * Functions: twm_init(), twm_create_window(), twm_remove_window(),
+ *            twm_focus_window(), twm_resize_window(), twm_move_window(),
+ *            twm_draw_window(), twm_draw_all(), twm_layout().
+ * Philosophy: Same as the OS-wide principle - "very basic" without
+ *           over-engineering. No drag-and-drop, no workspaces, no
+ *           animations. Just pure, simple tiling.
+ *           Same as vibefs 1's "very basic data correction" philosophy.
  */
-
 #include <stdint.h>
 #include "graphics.h"
 

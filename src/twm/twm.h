@@ -1,4 +1,24 @@
-/* twm.h - Tab Window Manager header */
+/* twm.h - Tab Window Manager header
+ * =================================
+ * PURPOSE: Header file for the Tab Window Manager (TWM) module.
+ *          Defines the Window structure and function prototypes.
+ * NOTES:  Window structure contains position, dimensions, border, color,
+ *         visibility status, and title.
+ * JOKE:   *header* - because every good OS needs a good header, right?
+ *       (We searched for a "window" joke but came up blank. Literally.)
+ *
+ * Structure: Window { x, y, w, h, border, color, visible, title }.
+ * Functions: twm_init, twm_create_window, twm_remove_window,
+ *            twm_focus_window, twm_get_focused, twm_resize_window,
+ *            twm_move_window, twm_draw_window, twm_draw_all,
+ *            twm_handle_input, twm_layout.
+ *
+ * Philosophy: "Very basic" - same principle as vibefs 1's "very basic
+ *             data correction" and the OS-wide "excluding the bin" design.
+ *           TWM manages windows; it doesn't manage ELF binaries (that's
+ *           shard's job), and it doesn't manage block allocation (that's
+ *           vibefs 1's job). Separation of concerns!
+ */
 #ifndef TWM_H
 #define TWM_H
 

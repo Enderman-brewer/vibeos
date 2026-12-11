@@ -1,4 +1,18 @@
-/* graphics.c - VGA text mode driver */
+/* graphics.c - VGA text mode driver
+ * =================================
+ * PURPOSE: VGA text mode driver for vibeOS (80x25, color support).
+ *          Provides screen clearing, character printing, and color support.
+ * NOTES:  Buffer located at VGA memory address 0xB8000.
+ *         Supports 80 columns x 25 rows with 16 colors.
+ * JOKE:   *graphic* - because it's not a graphic novel, it's just text.
+ *       (We spent hours making pixels look perfect. For text.)
+ *
+ * Functions: graphics_init(), graphics_putchar(), graphics_puts(),
+ *            graphics_print(). Uses VGA buffer at 0xB8000.
+ * Philosophy: Same OS-wide principle - output is output.
+ *           Whether VGA text or serial bytes, it's all just data
+ *           moving from point A to point B. No ELF binaries here.
+ */
 #include <stdint.h>
 
 /* VGA text mode buffer - 80 columns x 25 rows */

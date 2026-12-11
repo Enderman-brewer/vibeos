@@ -1,6 +1,9 @@
 ; VibeBoot - Bootloader for vibeOS
-; A minimal 16-bit real-mode boot sector that prints messages
-; and loads the kernel into memory.
+; ================================
+; PURPOSE: Minimal 16-bit real-mode boot sector that prints messages
+;          and loads the kernel into memory for vibeOS execution.
+; NOTES:  Boots the system, prints greeting, hands off to kernel.
+; JOKE:   *putting on boots*
 ;
 ; Inspired by various OS development tutorials and examples.
 ; Code assembled with NASM: nasm -f bin VibeBoot.asm -o VibeBoot.bin

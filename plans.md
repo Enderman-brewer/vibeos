@@ -1,4 +1,47 @@
 # vibeOS - Plans and Roadmap
+* =================================
+* PURPOSE: Development roadmap and plan file for vibeOS hobbyist operating system.
+* NOTES:  Outlines 10 phases from bootstrap to advanced features.
+* JOKE:   *roadmap* - because we needed a map to find our way, but we
+*         kept going in circles. (Or maybe that's just the kernel's
+*         infinite loop at the end of main. Either way.)
+*
+* Philosophy: "Very basic" - no over-engineering, no feature bloat.
+*           Same principle as vibefs 1's "very basic data correction",
+*           TWM's "very basic" window management, Display Engine's "very
+*           basic" graphics, DM's "very basic" login, and the OS-wide
+*           "excluding the bin" design.
+*
+*   - Each phase is "very basic" on purpose - no over-engineering.
+*   - Same as "EXT4 has no idea what an ELF binary is, same deal
+*   with VibeOS" - we're just planning the OS, not building a
+*   commercial product.
+*   - Separation of concerns: bootloader, kernel, filesystem, DM,
+*     display engine, TWM - all separate, all "very basic".
+*
+* Repository Structure:
+*   vibeos/
+*   ├── LICENSE          MIT license
+*   ├── plans.md         This file - development roadmap
+*   ├── README.md        Project overview + "vibe coded" note
+*   ├── vibefs-1.md      VibeFS 1 filesystem plan
+*   ├── src/
+*   │   ├── boot/        Bootloader stub (NASM assembly)
+*   │   ├── kernel/      C kernel source + linker script
+*   │   ├── graphics     VGA text mode driver
+*   │   ├── twm/         Tab Window Manager (tiling)
+*   │   ├── display_engine  Custom display engine
+*   │   ├── dm/          Display Manager (login screen)
+*   │   ├── partitioner  Installation partitioner
+*   │   └── live/        Live mode / initramfs scripts
+*   ├── tools/
+*   │   ├── Makefile     Build orchestration
+*   │   └── scripts      Helper utilities
+*   ├── .github/
+*   │   └── workflows/   CI/CD pipelines
+*   └── dist/            Build artifacts (generated)
+*
+## Development Roadmap
 
 ## Overview
 **vibeOS** is a hobbyist operating system built with modern tooling and GitHub Actions CI/CD. This repository is **vibe coded** - meaning it's assembled from various sources, tutorials, and AI assistance, respecting all original licenses.

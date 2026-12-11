@@ -1,8 +1,30 @@
 /* dm.c - Display Manager (Login Screen)
- * A minimal display manager for vibeOS that handles user login
- * Supports auto-login configuration
+ * =================================
+ * PURPOSE: Minimal display manager for vibeOS that handles user login.
+ *          Supports auto-login configuration and login screen rendering.
+ * NOTES:  Provides login screen, user management, and auto-login support.
+ *         Auto-login can be enabled with a username and timeout (seconds).
+ * JOKE:   *dm* - not a hard drive component, but a login manager.
+ *       (We considered *disk* management jokes but remembered:
+ *        vibefs 1 has the recycle bin covered. This is just a login.)
+ *
+ * Functions: dm_init, dm_add_user, dm_remove_user, dm_get_user_index,
+ *            dm_set_current_user, dm_get_current_user, dm_is_logged_in,
+ *            dm_enable_auto_login, dm_disable_auto_login,
+ *            dm_handle_login, dm_get_users, dm_draw_login_screen.
+ *
+ * Philosophy: "Very basic" - same principle as vibefs 1's "very basic
+ *             data correction", TWM's "very basic" window management,
+ *             and the OS-wide "excluding the bin" design.
+ *           - DM handles user authentication and login screen.
+ *           - Does NOT manage ELF binaries (shard's job).
+ *           - Does NOT manage block allocation (vibefs 1's job).
+ *           - Does NOT manage network packets (network stack's job).
+ *           Separation of concerns! Each layer does one thing.
+ *
+ *           Same as "EXT4 has no idea what an ELF binary is, same deal
+ *           with VibeOS" - DM just handles login, nothing else!
  */
-
 #include <stdint.h>
 #include "display_engine.h"
 

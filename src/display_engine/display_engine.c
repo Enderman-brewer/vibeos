@@ -1,11 +1,34 @@
 /* display_engine.c - Custom Display Engine for vibeOS
- * A minimal display engine that manages the framebuffer,
- * renders windows, and handles basic graphics operations.
- * 
- * This is designed to be a lightweight alternative to X11/Wayland
- * for the hobbyist OS environment.
+ * =================================
+ * PURPOSE: Custom display engine for vibeOS that manages the framebuffer,
+ *          renders windows, and handles basic graphics operations.
+ * NOTES:  Designed to be a lightweight alternative to X11/Wayland
+ *          for the hobbyist OS environment.
+ * JOKE:   *display* - as in "display case", where we put our OS to show
+ *       it off. Or maybe we meant *engine* - as in "engine trouble"?
+ *       (Our OS doesn't need an oil change, but it does need VGA.)
+ *
+ * Features: Framebuffer management, rectangle filling, pixel operations,
+ *           character and string rendering, cursor management,
+ *           software scrolling, window rendering.
+ * Philosophy: "Very basic" - same principle as vibefs 1's "very basic
+ *             data correction" and the OS-wide design.
+ *           - No over-engineering (no complex shader pipeline)
+ *           - No virtual surface allocation (that's Wayland's job)
+ *           - No compositor (we're simple!)
+ *           - Output is output whether to VGA, serial, or framebuffer.
+ *           Same as "EXT4 has no idea what an ELF binary is, same deal
+ *           with VibeOS" - we just manage the buffer, we don't interpret
+ *           the content.
+ *
+ * Functions: display_engine_init, display_engine_set_mode,
+ *            display_engine_put_pixel, display_engine_get_pixel,
+ *            display_engine_clear, display_engine_fill_rect,
+ *            display_engine_draw_hline, display_engine_draw_vline,
+ *            display_engine_put_char, display_engine_puts,
+ *            display_engine_set_cursor, display_engine_get_cursor,
+ *            display_engine_swap_buffers, display_engine_render_window.
  */
-
 #include <stdint.h>
 #include "graphics.h"
 

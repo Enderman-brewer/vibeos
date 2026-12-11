@@ -1,4 +1,35 @@
 # VibeFS 1 Plan
+* =================================
+* PURPOSE: Plan file for VibeFS 1, the first version of the VibeOS filesystem.
+* NOTES:  Designed with Linux compatibility (excluding binary handling)
+*         and a custom URL-style path scheme. Features recycle bin,
+*         padded allocation inspired by EXT, and very basic data correction.
+* JOKE:   *fs* - because every good filesystem needs an acronym, right?
+*       (We considered FAT, but that's just a file allocation table,
+*        not a fish. And ext? That's just a prefix. So we went with
+*        VibeFS. Vibe. Get it? No? Moving on.)
+*
+* Design Philosophy: "EXT4 has no idea what an ELF binary is, same deal
+* with VibeOS". The filesystem manages blocks/allocation/recycle bin,
+* but does NOT interpret executable formats. Binary handling is a
+* separate layer, same as EXT4 + shard design.
+*
+* Philosophy: "Very basic" - same principle as the OS-wide design.
+* - Block allocation: padded from EXT (ext1-ext4).
+* - Recycle bin: built-in with limited Linux support.
+* - Path scheme: URL-style with recbin:// and root://.
+* - Binary interpretation: EXCLUDED (same as EXT4 + shard).
+* - Data correction: very basic, no overhead.
+*
+* Philosophy: "Very basic" - same as the OS-wide design.
+* - Block allocation: padded from EXT (ext1-ext4).
+* - Recycle bin: built-in with limited Linux support.
+* - Path scheme: URL-style with recbin:// and root://.
+* - Binary interpretation: EXCLUDED (same as EXT4 + shard).
+* - Data correction: very basic, no overhead.
+*
+## Overview
+VibeFS 1 is the first version of the VibeOS filesystem, designed with Linux compatibility (excluding binary handling) and a custom URL-style path scheme. The filesystem features a built-in recycle bin, padded allocation inspired by EXT, and a design philosophy that explicitly does NOT interpret executable binaries.
 
 ## Overview
 VibeFS 1 is the first version of the VibeOS filesystem, designed with Linux compatibility (excluding binary handling) and a custom URL-style path scheme. The filesystem features a built-in recycle bin, padded allocation inspired by EXT, and a design philosophy that explicitly does NOT interpret executable binaries.

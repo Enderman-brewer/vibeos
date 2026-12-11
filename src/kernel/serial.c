@@ -1,9 +1,18 @@
 /* serial.c - Serial port driver for COM1
- * Provides polled output to the serial port for headless debugging
- * I/O ports: COM1 data = 0x3F8, COM1 interrupt enable = 0x3F8
- *          COM2 data = 0x2F8, etc.
+ * =================================
+ * PURPOSE: Provides polled output to the serial port (COM1) for headless debugging.
+ *          Allows developers to see kernel output without a VGA monitor.
+ * NOTES:  I/O ports: COM1 data = 0x3F8, COM1 command = 0x3F8.
+ *         Used when no monitor is attached or for kernel diagnostics.
+ * JOKE:   *serial killer* - because it kills time... on a serial port.
+ *       (Please don't actually kill anyone, we need you for the OS.)
+ *
+ * Provides: serial_init(), serial_putchar(), serial_puts(),
+ *           serial_available(), serial_getchar().
+ * Philosophy: Same as the OS-wide principle - "excluding the bin".
+ *           Serial output is separate from filesystem (vibefs 1) and
+ *           binary format handling (shard/ELF). It's just output.
  */
-
 #include <stdint.h>
 
 /* COM1 port addresses */

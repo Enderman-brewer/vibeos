@@ -1,4 +1,16 @@
-/* kernel.c - Minimal kernel entry point */
+/* kernel.c - Minimal kernel entry point
+ * =================================
+ * PURPOSE: Entry point for vibeOS kernel.
+ *          Called after bootloader loads and jumps to this function.
+ * NOTES:  Clears VGA screen, prints milestone messages (:3, :3c),
+ *         provides serial output for debugging, then halts.
+ * JOKE:   *kernel of truth* - get it? No? Neither do we.
+ *
+ * Inspired by minimal hobbyist OS kernels. Does not interpret ELF binaries
+ * (same philosophy as EXT4 has no idea what an ELF binary is - same deal
+ * with VibeOS). Binary format handling is a separate layer, provided by
+ * tools like shard (Enderman-claude repo).
+ */
 #include <stdint.h>
 
 /* VGA text mode buffer */
