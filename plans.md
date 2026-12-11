@@ -19,6 +19,7 @@
 - [x] Set up kernel.ld linker script
 - [x] Implement basic kernel main loop (halt)
 - [x] Create basic `printk` functionality
+- [x] Add serial port driver (`serial.c`) for headless debugging
 - [x] Set up build pipeline for kernel
 
 ### Phase 3: Basic Graphics (VGA Text Mode)
@@ -26,6 +27,8 @@
 - [x] Add pixel putpixel function for framebuffer support
 - [x] Initialize basic framebuffer (EFI/BIOS calls)
 - [x] Text rendering with colors and cursor control
+- [x] Improve VGA driver with hardware cursor support
+- [x] Add software scrolling for text mode
 
 ### Phase 4: Tab Window Manager (TWM)
 - [x] Create minimal tiling window manager
@@ -43,6 +46,7 @@
 - [x] Rectangle drawing, fill operations
 - [x] Character and string rendering
 - [x] Cursor management
+- [x] Add software scrolling
 - [ ] Add virtual surface allocation (Wayland-style)
 - [ ] Add compositor for window composition
 - [ ] Add multi-monitor support
@@ -101,6 +105,9 @@ vibeos/
 ├── src/
 │   ├── boot/        Bootloader stub (NASM assembly)
 │   ├── kernel/      C kernel source + linker script
+│   │   ├── kernel.c   Minimal kernel entry point
+│   │   ├── kernel.ld  Linker script
+│   │   └── serial.c   Serial port driver for COM1
 │   ├── graphics     VGA text mode driver
 │   ├── twm/         Tab Window Manager (tiling)
 │   ├── display_engine  Custom display engine
@@ -130,3 +137,5 @@ This repository aggregates code from various sources including Enderman-claude a
 - Build something shareable for the hobbyist community
 - Implement modern display architecture inspired by Wayland
 - Support multi-user environments with proper login management
+- Add serial port support for headless debugging and diagnostics
+- Improve VGA graphics with scrolling and hardware cursor support

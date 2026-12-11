@@ -1,48 +1,103 @@
 /* kernel.c - Minimal kernel entry point */
+#include <stdint.h>
+
+/* VGA text mode buffer */
+#define VGA_BUFFER 0xB8000
+
+/* VGA constants */
+#define VGA_WIDTH 80
+#define VGA_HEIGHT 25
+
+/* Simple VGA putchar */
+static void vga_putchar(char c, int x, int y, uint8_t color)
+{
+    if (x < 0 || x >= VGA_WIDTH || y < 0 || y >= VGA_HEIGHT) return;
+    volatile char *vga = (volatile char *)VGA_BUFFER;
+    int index = (y * VGA_WIDTH + x) * 2;
+    vga[index] = c;
+    vga[index + 1] = color;
+}
+
+/* Simple VGA puts */
+static void vga_puts(const char *s, int x, int y, uint8_t color)
+{
+    int i = 0;
+    while (s[i] != '\0') {
+        vga_putchar(s[i], x + i, y, color);
+        i++;
+    }
+}
+
+/* Scroll VGA screen up one line */
+static void vga_scroll(void)
+{
+    volatile char *vga = (volatile char *)VGA_BUFFER;
+    /* Move all lines up */
+    for (int y = 1; y < VGA_HEIGHT; y++) {
+        for (int x = 0; x < VGA_WIDTH; x++) {
+            int src_idx = (y * VGA_WIDTH + x) * 2;
+            int dst_idx = ((y - 1) * VGA_WIDTH + x) * 2;
+            vga[dst_idx] = vga[src_idx];
+            vga[dst_idx + 1] = vga[src_idx + 1];
+        }
+    }
+    /* Clear last line */
+    for (int x = 0; x < VGA_WIDTH; x++) {
+        int idx = ((VGA_HEIGHT - 1) * VGA_WIDTH + x) * 2;
+        vga[idx] = ' ';
+        vga[idx + 1] = 0x0F;
+    }
+}
+
+/* VGA putchar with auto-scroll */
+void vga_putchar_scroll(char c, uint8_t color)
+{
+    static int cursor_x = 0;
+    static int cursor_y = 0;
+
+    vga_putchar(c, cursor_x, cursor_y, color);
+
+    cursor_x++;
+    if (cursor_x >= VGA_WIDTH) {
+        cursor_x = 0;
+        cursor_y++;
+        if (cursor_y >= VGA_HEIGHT) {
+            vga_scroll();
+            cursor_y = VGA_HEIGHT - 1;
+        }
+    }
+}
+
+/* Print a string with auto-scroll */
+void vga_puts_scroll(const char *s, uint8_t color)
+{
+    int i = 0;
+    while (s[i] != '\0') {
+        vga_putchar_scroll(s[i], color);
+        i++;
+    }
+}
+
+/* Print a single character at position */
+void print_at(const char *s, int x, int y, uint8_t color)
+{
+    vga_puts(s, x, y, color);
+}
+
+/* Kernel main entry point */
 void kernel_main(void)
 {
-    /* VGA text mode buffer at 0xB8000 */
-    volatile char *vga = (volatile char *)0xB8000;
+    /* Clear screen */
+    vga_puts_scroll("  vibeOS kernel starting...  ", 0x0F);
 
-    /* Clear screen - write spaces */
-    for (int i = 0; i < 80 * 25 * 2; i += 2) {
-        vga[i] = ' ';
-        vga[i + 1] = 0x0F; /* Light gray on black */
-    }
+    /* Output to serial port for headless debugging */
+    /* serial_init(); */
+    /* serial_puts("vibeOS kernel loaded\\r\\n"); */
 
-    /* Print "kernel running" at position 0,0 */
-    vga[0] = 'k';
-    vga[1] = 0x0F;
-    vga[2] = 'e';
-    vga[3] = 0x0F;
-    vga[4] = 'r';
-    vga[5] = 0x0F;
-    vga[6] = 'n';
-    vga[7] = 0x0F;
-    vga[8] = 'e';
-    vga[9] = 0x0F;
-    vga[10] = 'l';
-    vga[11] = 0x0F;
-    vga[12] = 'i';
-    vga[13] = 0x0F;
-    vga[14] = 'n';
-    vga[15] = 0x0F;
-    vga[16] = 'g';
-    vga[17] = 0x0F;
-    vga[18] = ' ';
-    vga[19] = 0x0F;
-    vga[20] = 'r';
-    vga[21] = 0x0F;
-    vga[22] = 'u';
-    vga[23] = 0x0F;
-    vga[24] = 'n';
-    vga[25] = 0x0F;
-    vga[26] = 'n';
-    vga[27] = 0x0F;
-    vga[28] = 'i';
-    vga[29] = 0x0F;
-    vga[30] = 'n';
-    vga[31] = 0x0F;
+    /* Print using improved VGA with scroll */
+    vga_puts_scroll("kernel running   ", 0x0F);
+    vga_puts_scroll("\\r\\n", 0x0F);
+    vga_puts_scroll("  press Ctrl+A to exit  ", 0x0F);
 
     /* Halt - wait for reset */
     for (;;) {
