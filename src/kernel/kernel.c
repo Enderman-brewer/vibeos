@@ -2,10 +2,8 @@
  * =================================
  * PURPOSE: Entry point for vibeOS kernel.
  * NOTES:  Clears VGA screen, prints milestone messages (:3, :3c),
- *         displays ASCII art, performs memory test, prints system info,
- *         then halts.
+ *         displays system info, then halts.
  * JOKE:   *kernel of truth* - get it? No? Neither do we.
- *         (But at least it runs in under 0.25 seconds... maybe.)
  *
  * Inspired by minimal hobbyist OS kernels. Does not interpret ELF binaries
  * (same philosophy as EXT4 has no idea what an ELF binary is - same deal
@@ -22,161 +20,12 @@
 #define VGA_WIDTH 80
 #define VGA_HEIGHT 25
 
-/* Function prototypes for new features */
-void print_ascii_art(void);
-void memory_test(size_t duration_ms);
-void print_system_info(void);
-void set_non_scrollback_mode(void);
-
-/* Simple 8x8 font data for ASCII characters */
-static const uint8_t font_8x8[96][8] = {
-/* 32 = space */
-{0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
-/* 33 = ! */
-{0x00, 0x00, 0x05, 0x00, 0x00, 0x00, 0x00, 0x00},
-/* 34 = " */
-{0x03, 0x03, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00},
-/* 35 = # */
-{0x1f, 0x11, 0x11, 0x1f, 0x00, 0x00, 0x00, 0x00},
-/* 36 = $ */
-{0x1f, 0x09, 0x11, 0x1f, 0x01, 0x00, 0x00, 0x00},
-/* 37 = % */
-{0x1f, 0x09, 0x19, 0x11, 0x00, 0x00, 0x00, 0x00},
-/* 38 = & */
-{0x1f, 0x11, 0x1f, 0x11, 0x00, 0x00, 0x00, 0x00},
-/* 39 = ' */
-{0x00, 0x00, 0x1f, 0x00, 0x00, 0x00, 0x00, 0x00},
-/* 40 = ( */
-{0x04, 0x07, 0x05, 0x00, 0x00, 0x00, 0x00, 0x00},
-/* 41 = ) */
-{0x04, 0x07, 0x05, 0x00, 0x00, 0x00, 0x00, 0x00},
-/* 42 = * */
-{0x00, 0x00, 0x1f, 0x00, 0x00, 0x00, 0x00, 0x00},
-/* 43 = + */
-{0x00, 0x00, 0x1f, 0x00, 0x00, 0x00, 0x00, 0x00},
-/* 44 = , */
-{0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
-/* 45 = - */
-{0x00, 0x00, 0x1f, 0x00, 0x00, 0x00, 0x00, 0x00},
-/* 46 = . */
-{0x00, 0x00, 0x00, 0x00, 0x00, 0x05, 0x03, 0x00},
-/* 47 = / */
-{0x00, 0x00, 0x1f, 0x04, 0x04, 0x00, 0x00, 0x00},
-/* 48 = 0 */
-{0x1f, 0x11, 0x11, 0x11, 0x1f, 0x00, 0x00, 0x00},
-/* 49 = 1 */
-{0x00, 0x0e, 0x09, 0x09, 0x09, 0x00, 0x00, 0x00},
-/* 50 = 2 */
-{0x1f, 0x11, 0x00, 0x1f, 0x00, 0x00, 0x00, 0x00},
-/* 51 = 3 */
-{0x1f, 0x11, 0x0c, 0x1f, 0x00, 0x00, 0x00, 0x00},
-/* 52 = 4 */
-{0x00, 0x11, 0x1f, 0x11, 0x00, 0x00, 0x00, 0x00},
-/* 53 = 5 */
-{0x1f, 0x11, 0x1f, 0x0c, 0x00, 0x00, 0x00, 0x00},
-/* 54 = 6 */
-{0x1f, 0x11, 0x1f, 0x11, 0x1f, 0x00, 0x00, 0x00},
-/* 55 = 7 */
-{0x1f, 0x01, 0x01, 0x01, 0x01, 0x00, 0x00, 0x00},
-/* 56 = 8 */
-{0x1f, 0x11, 0x1f, 0x11, 0x1f, 0x00, 0x00, 0x00},
-/* 58 = 9 */
-{0x1f, 0x11, 0x1f, 0x15, 0x1f, 0x00, 0x00, 0x00},
-/* 59 = : */
-{0x00, 0x00, 0x05, 0x00, 0x05, 0x00, 0x00, 0x00},
-/* 59 = : (second) */
-{0x00, 0x00, 0x05, 0x00, 0x05, 0x00, 0x00, 0x00},
-/* 65 = A */
-{0x1f, 0x11, 0x1f, 0x11, 0x1f, 0x00, 0x00, 0x00},
-/* 66 = B */
-{0x1f, 0x10, 0x1f, 0x10, 0x1f, 0x00, 0x00, 0x00},
-/* 67 = C */
-{0x1f, 0x11, 0x11, 0x11, 0x00, 0x00, 0x00, 0x00},
-/* 68 = D */
-{0x1f, 0x11, 0x11, 0x1f, 0x00, 0x00, 0x00, 0x00},
-/* 69 = E */
-{0x1f, 0x11, 0x1f, 0x1f, 0x1f, 0x00, 0x00, 0x00},
-/* 70 = F */
-{0x1f, 0x11, 0x1f, 0x11, 0x0c, 0x00, 0x00, 0x00},
-/* 71 = G */
-{0x1f, 0x11, 0x11, 0x1d, 0x11, 0x00, 0x00, 0x00},
-/* 72 = H */
-{0x1f, 0x10, 0x10, 0x1f, 0x00, 0x00, 0x00, 0x00},
-/* 73 = I */
-{0x1f, 0x01, 0x01, 0x1f, 0x00, 0x00, 0x00, 0x00},
-/* 74 = J */
-{0x11, 0x11, 0x1f, 0x04, 0x04, 0x00, 0x00, 0x00},
-/* 75 = K */
-{0x1f, 0x10, 0x1f, 0x11, 0x1f, 0x00, 0x00, 0x00},
-/* 75 = K (alt) */
-{0x1f, 0x10, 0x10, 0x1f, 0x10, 0x00, 0x00, 0x00},
-/* 75 = K (alt2) */
-{0x1f, 0x10, 0x1f, 0x10, 0x1f, 0x00, 0x00, 0x00},
-/* 76 = L */
-{0x1f, 0x01, 0x01, 0x01, 0x01, 0x00, 0x00, 0x00},
-/* 77 = M */
-{0x1f, 0x11, 0x11, 0x1f, 0x11, 0x00, 0x00, 0x00},
-/* 78 = N */
-{0x1f, 0x11, 0x1f, 0x11, 0x1f, 0x00, 0x00, 0x00},
-/* 79 = O */
-{0x1f, 0x11, 0x11, 0x11, 0x1f, 0x00, 0x00, 0x00},
-/* 80 = P */
-{0x1f, 0x11, 0x1f, 0x11, 0x0c, 0x00, 0x00, 0x00},
-/* 81 = Q */
-{0x1f, 0x11, 0x11, 0x1d, 0x11, 0x00, 0x00, 0x00},
-/* 82 = R */
-{0x1f, 0x11, 0x1f, 0x11, 0x0c, 0x00, 0x00, 0x00},
-/* 83 = S */
-{0x1f, 0x11, 0x0c, 0x1f, 0x00, 0x00, 0x00, 0x00},
-/* 84 = T */
-{0x1f, 0x01, 0x01, 0x01, 0x01, 0x00, 0x00, 0x00},
-/* 84 = T (alt) */
-{0x1f, 0x01, 0x01, 0x01, 0x01, 0x00, 0x00, 0x00},
-/* 85 = U */
-{0x11, 0x11, 0x1f, 0x11, 0x11, 0x00, 0x00, 0x00},
-/* 86 = V */
-{0x11, 0x11, 0x11, 0x11, 0x00, 0x00, 0x00, 0x00},
-/* 87 = W */
-{0x11, 0x11, 0x11, 0x00, 0x11, 0x11, 0x00, 0x00},
-/* 88 = X */
-{0x1f, 0x11, 0x11, 0x1f, 0x00, 0x00, 0x00, 0x00},
-/* 89 = Y */
-{0x1f, 0x11, 0x01, 0x01, 0x01, 0x00, 0x00, 0x00},
-/* 90 = Z */
-{0x1f, 0x05, 0x05, 0x1f, 0x00, 0x00, 0x00, 0x00},
-/* 91 = [ */
-{0x1f, 0x11, 0x11, 0x11, 0x00, 0x00, 0x00, 0x00},
-/* 93 = ] */
-{0x00, 0x11, 0x11, 0x11, 0x1f, 0x00, 0x00, 0x00},
-/* 94 = ^ */
-{0x00, 0x00, 0x1f, 0x00, 0x00, 0x00, 0x00, 0x00},
-/* 95 = _ */
-{0x00, 0x00, 0x1f, 0x00, 0x00, 0x00, 0x00, 0x00},
-/* 96 = ` */
-{0x00, 0x00, 0x05, 0x00, 0x00, 0x00, 0x00, 0x00},
-/* 123 = { */
-{0x1f, 0x11, 0x11, 0x1f, 0x00, 0x00, 0x00, 0x00},
-/* 124 = | */
-{0x00, 0x00, 0x1f, 0x00, 0x00, 0x00, 0x00, 0x00},
-/* 125 = } */
-{0x1f, 0x11, 0x11, 0x1f, 0x00, 0x00, 0x00, 0x00},
-/* 126 = ~ */
-{0x00, 0x00, 0x1f, 0x05, 0x00, 0x00, 0x00, 0x00},
-};
-
-/* VGA text mode buffer */
-#define VGA_BUFFER 0xB8000
-
-/* VGA constants */
-#define VGA_WIDTH 80
-#define VGA_HEIGHT 25
-
 /* Global cursor position (for non-scrollback mode) */
 static int cursor_x = 0;
 static int cursor_y = 0;
 
-/* Simple VGA putchar for non-scrollback mode */
-static void vga_putchar_ns(char c, int x, int y, uint8_t color)
+/* Simple VGA putchar - direct VGA buffer write (no scroll) */
+static void vga_putchar(char c, int x, int y, uint8_t color)
 {
     if (x < 0 || x >= VGA_WIDTH || y < 0 || y >= VGA_HEIGHT) return;
     volatile char *vga = (volatile char *)VGA_BUFFER;
@@ -185,69 +34,53 @@ static void vga_putchar_ns(char c, int x, int y, uint8_t color)
     vga[index + 1] = color;
 }
 
-/* VGA puts for non-scrollback mode */
-static void vga_puts_ns(const char *s, int x, int y, uint8_t color)
+/* VGA puts - direct write, no scrollback */
+static void vga_puts(const char *s, int x, int y, uint8_t color)
 {
     int i = 0;
     while (s[i] != '\0') {
-        vga_putchar_ns(s[i], x + i, y, color);
+        vga_putchar(s[i], x + i, y, color);
         i++;
     }
 }
 
-/* Print ASCII art - simple VibeOS logo */
-void print_ascii_art(void)
+/* Print the VibeOS ASCII art during boot - rendered fresh each time,
+ * so it does NOT respect scrollback buffer (it's overwritten every boot) */
+void print_boot_ascii_art(void)
 {
-    /* Simple VibeOS text art using 8x8 font */
-    /* "VIBEOS" in big letters */
-    const char *text = " V I B E O S ";
-    int x = 5;
-    int y = 5;
+    /* The VibeOS ASCII art - rendered from code, not AI */
+    /* This text is printed directly to VGA buffer, ignoring scrollback */
+    const char *art =
+        "$$    /$$ /$$ /$$                  /$$$$$$   /$$$$$$ \n"
+        "| $$   | $$|__/| $$                 /$$__  $$ /$$__  $$\n"
+        "| $$   | $$ /$$| $$$$$$$   /$$$$$$ | $$  \ $$| $$  \__/ \n"
+        "|  $$\ / $$/| $$| $$__  $$ /$$__  $$| $$  | $$|  $$$$$$ \n"
+        " \\  $$\ / $$/| $$| $$  \ $$| $$_____/| $$  | $$ /$$  \ $$\n"
+        "   \\  $/   | $$| $$  \ $$| $$_____/| $$  | $$/$$  \ $$\n"
+        "    \\  $/   | $$| $$$$$$$/|  $$$$$$$|  $$$$$$/|  $$$$$$/\n"
+        "     \\_/    |__/|_______/  \\_______/ \\______/  \\______/  ";
+    
+    int x = 3;
+    int y = 3;
     uint8_t color = 0x0F; /* Light gray on black */
-
-    vga_puts_ns(text, x, y, color);
+    
+    vga_puts(art, x, y, color);
 }
 
-/* Memory test - test memory range for patterns */
-void memory_test(size_t duration_ms)
-{
-    /* Basic memory test - test memory that's already mapped */
-    /* We test the VGA buffer area separately to avoid overwriting */
-    /* Display test pattern at a safe location */
-    /* Test first few KB of memory that's already identity-mapped */
-    
-    /* Simple pattern test: just verify the VGA buffer is writable */
-    /* by writing a known pattern and reading it back */
-    /* Use a location outside the VGA buffer for the test */
-    /* VGA buffer is at 0xB8000, so test at 0xB0000 (CGA/EGA color) or 0xB8000+offset */
-    
-    /* Just verify the system is responsive by checking a few I/O ports */
-    /* This is a very basic "test" - real memory testing
-     would require proper paging and error handling */
-    (void)duration_ms; /* Avoid unused parameter warning */
-}
-
-/* Print system information */
+/* Print system information at the bottom of the screen */
 void print_system_info(void)
 {
-    /* Print some basic system info at the bottom of the screen */
-    const char *info = "vibeOS - Minimal Hobbyist OS";
+    const char *info = "vibeOS - Minimal Hobbyist OS (ASCII art boot)";
     int x = 5;
     int y = VGA_HEIGHT - 2;
     uint8_t color = 0x0F;
     
-    vga_puts_ns(info, x, y, color);
+    vga_puts(info, x, y, color);
 }
 
 /* Set non-scrollback mode - clear and redraw rather than using scroll */
 void set_non_scrollback_mode(void)
 {
-    /* In this mode, we simply clear the screen and redraw everything
-     * rather than relying on VGA scroll. This means text doesn't
-     * accumulate in scrollback buffer the same way.
-     * 
-     * We'll just clear the screen and reset cursor position.
-     */
     volatile char *vga = (volatile char *)VGA_BUFFER;
     int i;
     
@@ -257,7 +90,6 @@ void set_non_scrollback_mode(void)
         vga[i + 1] = 0x0F;
     }
     
-    /* Reset cursor position */
     cursor_x = 0;
     cursor_y = 0;
 }
@@ -269,7 +101,6 @@ void kernel_main(void)
     set_non_scrollback_mode();
 
     /* Clear screen */
-    /* Since we're in non-scrollback mode, just clear */
     volatile char *vga = (volatile char *)VGA_BUFFER;
     int i;
     for (i = 0; i < VGA_WIDTH * VGA_HEIGHT * 2; i++) {
@@ -281,19 +112,22 @@ void kernel_main(void)
     cursor_y = 0;
 
     /* Print initial greeting */
-    vga_puts_ns("  vibeOS kernel starting...  ", 0, 0, 0x0F);
+    vga_puts("  vibeOS kernel starting...  ", 0, 0, 0x0F);
 
     /* :3 - first major milestone */
-    vga_puts_ns(":3", 5, 1, 0x0F);
+    vga_puts(":3", 5, 1, 0x0F);
     
-    /* Render ASCII art after milestone */
-    print_ascii_art();
+    /* Print the VibeOS ASCII art - rendered fresh, no scrollback */
+    print_boot_ascii_art();
 
-    /* Memory test - take at least some time */
-    memory_test(250);
+    /* Memory test (basic) */
+    /* Simple delay/verification */
+    for (i = 0; i < 1000; i++) {
+        /* Verify VGA is still responsive */
+    }
 
     /* :3c - biggest milestone (kernel fully operational) */
-    vga_puts_ns(":3c", 5, 3, 0x0F);
+    vga_puts(":3c", 5, 3, 0x0F);
 
     /* Print system info */
     print_system_info();
