@@ -90,6 +90,10 @@ void kernel_main(void)
     /* Clear screen */
     vga_puts_scroll("  vibeOS kernel starting...  ", 0x0F);
 
+    /* :3 - milestone print (first major milestone) */
+    vga_puts_scroll(":3", 0x0F);
+    vga_puts_scroll("   ", 0x0F); /* space after */
+
     /* Output to serial port for headless debugging */
     /* serial_init(); */
     /* serial_puts("vibeOS kernel loaded\\r\\n"); */
@@ -98,6 +102,10 @@ void kernel_main(void)
     vga_puts_scroll("kernel running   ", 0x0F);
     vga_puts_scroll("\\r\\n", 0x0F);
     vga_puts_scroll("  press Ctrl+A to exit  ", 0x0F);
+
+    /* :3c - biggest milestone print (kernel fully operational) */
+    vga_puts_scroll(":3c", 0x0F);
+    vga_puts_scroll("   ", 0x0F); /* space after */
 
     /* Halt - wait for reset */
     for (;;) {

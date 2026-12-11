@@ -20,6 +20,7 @@
 - [x] Implement basic kernel main loop (halt)
 - [x] Create basic `printk` functionality
 - [x] Add serial port driver (`serial.c`) for headless debugging
+- [x] Add milestone prints: `:3` (first major milestone) and `:3c` (biggest milestone - kernel fully operational)
 - [x] Set up build pipeline for kernel
 
 ### Phase 3: Basic Graphics (VGA Text Mode)
@@ -29,6 +30,7 @@
 - [x] Text rendering with colors and cursor control
 - [x] Improve VGA driver with hardware cursor support
 - [x] Add software scrolling for text mode
+- [x] VGA milestone prints displayed during kernel init
 
 ### Phase 4: Tab Window Manager (TWM)
 - [x] Create minimal tiling window manager
@@ -139,3 +141,4 @@ This repository aggregates code from various sources including Enderman-claude a
 - Support multi-user environments with proper login management
 - Add serial port support for headless debugging and diagnostics
 - Improve VGA graphics with scrolling and hardware cursor support
+- Milestone prints: `:3` (first major milestone) and `:3c` (biggest milestone - kernel fully operational)
