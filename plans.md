@@ -68,6 +68,7 @@
 - [ ] Text-based installer menu (NCURSES or custom)
 - [ ] Disk partitioner (fdisk-like functionality)
 - [ ] Filesystem creation (ext2/ext4 minimal support)
+- [ ] **VibeFS 1 implementation** - padded allocation, recycle bin, URL-style paths
 - [ ] Bootloader installation (GRUB stage1/2 or custom)
 - [ ] Partition table validation and formatting
 - [ ] Post-install configuration wizard
@@ -131,7 +132,11 @@ vibeos/
 - `.github/workflows/docs.yml` - Generate and deploy docs
 
 ## License Notice
-This repository aggregates code from various sources including Enderman-claude and Enderman-breaker projects. All original licenses are respected and noted. The core OS development is "vibe coded" - assembled from tutorials, AI assistance, and hobbyist research.
+This repository aggregates code from various sources including Enderman-claude and Enderman-breaker projects. All original licenses are respected and noted.
+
+**Design Philosophy Reference**: The "excluding the bin" principle in vibefs 1 is directly inspired by Enderman-claude's shard repository - "EXT4 has no idea what an ELF binary is, same deal with VibeOS". The filesystem manages blocks/allocation/recycle bin, but does NOT interpret executable formats. Binary handling is a separate layer, same as EXT4 + shard.
+
+The core OS development is "vibe coded" - assembled from tutorials, AI assistance, and hobbyist research. Enderman-claude repos (tessera, tesseraOS, shard, oxinit, ember, ember-gfx) provide architectural validation for the design decisions.
 
 ## Goals
 - Create a functional x86_64 operating system
@@ -143,3 +148,5 @@ This repository aggregates code from various sources including Enderman-claude a
 - Add serial port support for headless debugging and diagnostics
 - Improve VGA graphics with scrolling and hardware cursor support
 - Milestone prints: `:3` (first major milestone) and `:3c` (biggest milestone - kernel fully operational)
+- **VibeFS 1 filesystem** - padded allocation, recycle bin, URL-style paths (recbin://, root://)
+- **Design philosophy**: "EXT4 has no idea what an ELF binary is, same deal with VibeOS" - filesystem-agnostic binary handling (inspired by Enderman-claude/shard)
