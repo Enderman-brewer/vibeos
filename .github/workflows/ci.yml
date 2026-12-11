@@ -1,0 +1,50 @@
+name: vibeOS CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential nasm gcc qemu-system-x86
+
+      - name: Build bootloader
+        run: |
+          mkdir -p dist
+          nasm -f bin src/boot/boot.asm -o dist/boot.bin
+
+      - name: Build C kernel
+        run: |
+          gcc -m64 -ffreestanding -c src/kernel/kernel.c -o dist/kernel.o
+          ld -m elf_x86_64 -T src/kernel/kernel.ld dist/kernel.o -o dist/kernel
+
+      - name: Build Rust kernel (if Cargo available)
+        run: |
+          if [ -f src/rust_kernel/Cargo.toml ]; then
+            cargo build --target x86_64-unknown-none --release -v
+            cp target/x86_64-unknown-none/release/rust_kernel dist/rust_kernel
+          fi
+
+      - name: Test with QEMU
+        run: |
+          qemu-system-x86_64 \
+            -drive format=raw,file=dist/boot.bin,if=floppy \
+            -drive format=raw,file=dist/kernel,if=ide \
+            -display curses -serial mon:stdio \
+            -m 256 -boot a -timeout 10
+
+      - name: Verify artifacts
+        run: |
+          ls -la dist/
